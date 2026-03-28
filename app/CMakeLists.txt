@@ -1,0 +1,20 @@
+set(APP_SOURCES
+    src/main.cpp
+)
+
+add_executable(lab2_qt20_db
+    ${APP_SOURCES}
+)
+
+target_include_directories(lab2_qt20_db
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(lab2_qt20_db
+    PRIVATE
+        Qt${QT_VERSION_MAJOR}::Widgets
+        Qt${QT_VERSION_MAJOR}::Sql
+)
+
+target_compile_features(lab2_qt20_db PRIVATE cxx_std_17)
