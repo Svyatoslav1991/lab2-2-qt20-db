@@ -1,8 +1,15 @@
+set(APP_HEADERS
+    include/mainwindow.h
+)
+
 set(APP_SOURCES
     src/main.cpp
+    src/mainwindow.cpp
+    src/mainwindow.ui
 )
 
 add_executable(lab2_qt20_db
+    ${APP_HEADERS}
     ${APP_SOURCES}
 )
 
@@ -16,5 +23,12 @@ target_link_libraries(lab2_qt20_db
         Qt${QT_VERSION_MAJOR}::Widgets
         Qt${QT_VERSION_MAJOR}::Sql
 )
+
+if (WIN32 AND MINGW AND QT_VERSION_MAJOR EQUAL 5)
+    target_link_libraries(lab2_qt20_db
+        PRIVATE
+            Qt5::WinMain
+    )
+endif()
 
 target_compile_features(lab2_qt20_db PRIVATE cxx_std_17)
