@@ -29,8 +29,51 @@
      <height>25</height>
     </rect>
    </property>
+   <widget class="QMenu" name="menuBD">
+    <property name="title">
+     <string>BD</string>
+    </property>
+    <addaction name="CreateConnection_action"/>
+    <addaction name="CreateTables_action"/>
+    <addaction name="separator"/>
+    <addaction name="CloseConnection_action"/>
+   </widget>
+   <widget class="QMenu" name="menuModel">
+    <property name="title">
+     <string>Model</string>
+    </property>
+    <addaction name="CreateModels_action"/>
+    <addaction name="Query_action"/>
+   </widget>
+   <addaction name="menuBD"/>
+   <addaction name="menuModel"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
+  <action name="CreateConnection_action">
+   <property name="text">
+    <string>Create connection</string>
+   </property>
+  </action>
+  <action name="CreateTables_action">
+   <property name="text">
+    <string>Create tables</string>
+   </property>
+  </action>
+  <action name="CloseConnection_action">
+   <property name="text">
+    <string>Close connection</string>
+   </property>
+  </action>
+  <action name="CreateModels_action">
+   <property name="text">
+    <string>Create models</string>
+   </property>
+  </action>
+  <action name="Query_action">
+   <property name="text">
+    <string>Query</string>
+   </property>
+  </action>
  </widget>
  <resources/>
  <connections/>
