@@ -20,6 +20,7 @@ public:
 private slots:
     void createConnection();
     void closeConnection();
+    void createTables();
 
 private:
     Ui::MainWindow *ui = nullptr;
