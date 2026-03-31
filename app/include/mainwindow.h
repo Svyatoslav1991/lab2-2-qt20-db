@@ -25,6 +25,7 @@ private slots:
     void closeConnection();
     void createTables();
     void createModels();
+    void query();
 
 private:
     Ui::MainWindow *ui = nullptr;

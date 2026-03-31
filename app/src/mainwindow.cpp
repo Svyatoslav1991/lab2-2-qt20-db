@@ -38,6 +38,9 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->CreateModels_action, &QAction::triggered,
             this, &MainWindow::createModels);
 
+    connect(ui->Query_action, &QAction::triggered,
+            this, &MainWindow::query);
+
     statusBar()->showMessage("Готово");
 }
 
@@ -222,4 +225,134 @@ void MainWindow::createModels()
 
     statusBar()->showMessage("Модели созданы");
     qDebug() << "Models created successfully";
+}
+
+void MainWindow::query()
+{
+    if (!db_.isValid()) {
+        qDebug() << "Connection is not created";
+        statusBar()->showMessage("Сначала создайте соединение");
+        return;
+    }
+
+    if (!db_.isOpen()) {
+        if (!db_.open()) {
+            qDebug() << "Open DB error:" << db_.lastError().text();
+            statusBar()->showMessage("Не удалось открыть БД");
+            return;
+        }
+    }
+
+    QSqlQuery query(db_);
+
+    if (!db_.transaction()) {
+        qDebug() << "Transaction start error:" << db_.lastError().text();
+    }
+
+    if (!query.exec("DELETE FROM figure")) {
+        qDebug() << "DELETE FROM figure error:" << query.lastError().text();
+        db_.rollback();
+        statusBar()->showMessage("Ошибка очистки таблицы figure");
+        return;
+    }
+
+    if (!query.exec("DELETE FROM type")) {
+        qDebug() << "DELETE FROM type error:" << query.lastError().text();
+        db_.rollback();
+        statusBar()->showMessage("Ошибка очистки таблицы type");
+        return;
+    }
+
+    query.exec("DELETE FROM sqlite_sequence WHERE name='figure'");
+    query.exec("DELETE FROM sqlite_sequence WHERE name='type'");
+
+    if (!query.prepare("INSERT INTO type (type_name) VALUES (?)")) {
+        qDebug() << "Prepare INSERT type error:" << query.lastError().text();
+        db_.rollback();
+        statusBar()->showMessage("Ошибка подготовки вставки в type");
+        return;
+    }
+
+    const QStringList typeNames = {
+        "rectangle",
+        "ellipse",
+        "triangle"
+    };
+
+    for (const QString &typeName : typeNames) {
+        query.bindValue(0, typeName);
+
+        if (!query.exec()) {
+            qDebug() << "INSERT INTO type error:" << query.lastError().text();
+            db_.rollback();
+            statusBar()->showMessage("Ошибка заполнения таблицы type");
+            return;
+        }
+    }
+
+    if (!query.prepare(
+            "INSERT INTO figure ("
+            "id_type, pencolor, penstyle, penwidth, \"left\", top, width, height"
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?)")) {
+        qDebug() << "Prepare INSERT figure error:" << query.lastError().text();
+        db_.rollback();
+        statusBar()->showMessage("Ошибка подготовки вставки в figure");
+        return;
+    }
+
+    struct FigureRow
+    {
+        int idType;
+        QString penColor;
+        int penStyle;
+        int penWidth;
+        int left;
+        int top;
+        int width;
+        int height;
+    };
+
+    const QVector<FigureRow> rows = {
+        {1, "#ff0000", 1, 2,  20,  20, 120,  80},
+        {1, "#0000ff", 2, 1, 180,  40, 100,  60},
+        {2, "#00aa00", 3, 3,  60, 140, 140, 100},
+        {3, "#990099", 1, 2, 260, 160, 110,  90}
+    };
+
+    for (const FigureRow &row : rows) {
+        query.bindValue(0, row.idType);
+        query.bindValue(1, row.penColor);
+        query.bindValue(2, row.penStyle);
+        query.bindValue(3, row.penWidth);
+        query.bindValue(4, row.left);
+        query.bindValue(5, row.top);
+        query.bindValue(6, row.width);
+        query.bindValue(7, row.height);
+
+        if (!query.exec()) {
+            qDebug() << "INSERT INTO figure error:" << query.lastError().text();
+            db_.rollback();
+            statusBar()->showMessage("Ошибка заполнения таблицы figure");
+            return;
+        }
+    }
+
+    if (!db_.commit()) {
+        qDebug() << "Commit error:" << db_.lastError().text();
+        statusBar()->showMessage("Ошибка фиксации транзакции");
+        return;
+    }
+
+    if (typeModel_ != nullptr) {
+        typeModel_->select();
+        ui->type_tableView->resizeColumnsToContents();
+    }
+
+    if (figureModel_ != nullptr) {
+        figureModel_->select();
+        ui->figure_tableView->resizeColumnsToContents();
+    }
+
+    qDebug() << "Demo data inserted successfully";
+    statusBar()->showMessage("Тестовые данные добавлены");
 }
