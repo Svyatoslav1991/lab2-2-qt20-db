@@ -21,6 +21,20 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
+    ui->figure_tableView->setSelectionBehavior(QAbstractItemView::SelectRows);
+    ui->figure_tableView->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->figure_tableView->setAlternatingRowColors(true);
+    ui->figure_tableView->verticalHeader()->setVisible(false);
+    ui->figure_tableView->horizontalHeader()->setStretchLastSection(false);
+    ui->figure_tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+
+    ui->type_tableView->setSelectionBehavior(QAbstractItemView::SelectRows);
+    ui->type_tableView->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->type_tableView->setAlternatingRowColors(true);
+    ui->type_tableView->verticalHeader()->setVisible(false);
+    ui->type_tableView->horizontalHeader()->setStretchLastSection(false);
+    ui->type_tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+
     connect(ui->CreateConnection_action, &QAction::triggered,
             this, &MainWindow::createConnection);
 
@@ -107,26 +121,29 @@ void MainWindow::createModels()
         return;
     }
 
-    typeModel_->setHeaderData(0, Qt::Horizontal, "id");
-    typeModel_->setHeaderData(1, Qt::Horizontal, "type_name");
+    typeModel_->setHeaderData(0, Qt::Horizontal, "ID");
+    typeModel_->setHeaderData(1, Qt::Horizontal, "Тип фигуры");
 
-    figureModel_->setHeaderData(0, Qt::Horizontal, "id");
-    figureModel_->setHeaderData(1, Qt::Horizontal, "id_type");
-    figureModel_->setHeaderData(2, Qt::Horizontal, "pencolor");
-    figureModel_->setHeaderData(3, Qt::Horizontal, "penstyle");
-    figureModel_->setHeaderData(4, Qt::Horizontal, "penwidth");
-    figureModel_->setHeaderData(5, Qt::Horizontal, "left");
-    figureModel_->setHeaderData(6, Qt::Horizontal, "top");
-    figureModel_->setHeaderData(7, Qt::Horizontal, "width");
-    figureModel_->setHeaderData(8, Qt::Horizontal, "height");
+    figureModel_->setHeaderData(0, Qt::Horizontal, "ID");
+    figureModel_->setHeaderData(1, Qt::Horizontal, "Тип фигуры");
+    figureModel_->setHeaderData(2, Qt::Horizontal, "Цвет пера");
+    figureModel_->setHeaderData(3, Qt::Horizontal, "Стиль пера");
+    figureModel_->setHeaderData(4, Qt::Horizontal, "Толщина пера");
+    figureModel_->setHeaderData(5, Qt::Horizontal, "Left");
+    figureModel_->setHeaderData(6, Qt::Horizontal, "Top");
+    figureModel_->setHeaderData(7, Qt::Horizontal, "Width");
+    figureModel_->setHeaderData(8, Qt::Horizontal, "Height");
 
     ui->type_tableView->setModel(typeModel_);
     ui->figure_tableView->setModel(figureModel_);
 
     ui->figure_tableView->setItemDelegate(figureDelegate_);
 
-    ui->type_tableView->horizontalHeader()->setStretchLastSection(true);
-    ui->figure_tableView->horizontalHeader()->setStretchLastSection(true);
+    ui->type_tableView->horizontalHeader()->setStretchLastSection(false);
+    ui->figure_tableView->horizontalHeader()->setStretchLastSection(false);
+
+    ui->type_tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
+    ui->figure_tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
 
     ui->type_tableView->resizeColumnsToContents();
     ui->figure_tableView->resizeColumnsToContents();
