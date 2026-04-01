@@ -8,6 +8,7 @@
 #include <QStyle>
 #include <QStyleOptionComboBox>
 #include <QStyleOptionViewItem>
+#include <QColorDialog>
 
 namespace
 {
@@ -27,16 +28,25 @@ QWidget* MyDelegate::createEditor(QWidget* parent,
     Q_UNUSED(option)
 
     if (isColorColumn(index)) {
-        auto* combo = new QComboBox(parent);
-        combo->addItem("#ff0000");
-        combo->addItem("#00ff00");
-        combo->addItem("#0000ff");
-        combo->addItem("#ffff00");
-        combo->addItem("#00ffff");
-        combo->addItem("#ff00ff");
-        combo->addItem("#000000");
-        combo->addItem("#ffffff");
-        return combo;
+        auto* dialog = new QColorDialog(parent);
+        dialog->setOption(QColorDialog::ShowAlphaChannel, false);
+        dialog->setOption(QColorDialog::DontUseNativeDialog, true);
+
+        auto* delegate = const_cast<MyDelegate*>(this);
+        QObject::connect(dialog, &QColorDialog::colorSelected,
+                         dialog,
+                         [delegate, dialog](const QColor&) {
+                             emit delegate->commitData(dialog);
+                             emit delegate->closeEditor(dialog);
+                         });
+
+        QObject::connect(dialog, &QColorDialog::rejected,
+                         dialog,
+                         [delegate, dialog]() {
+                             emit delegate->closeEditor(dialog);
+                         });
+
+        return dialog;
     }
 
     if (isPenStyleColumn(index)) {
@@ -56,20 +66,21 @@ QWidget* MyDelegate::createEditor(QWidget* parent,
 void MyDelegate::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
     if (isColorColumn(index)) {
-        auto* combo = qobject_cast<QComboBox*>(editor);
-        if (combo == nullptr) {
+        auto* dialog = qobject_cast<QColorDialog*>(editor);
+        if (dialog == nullptr) {
             return;
         }
 
-        const QString color = index.model()->data(index, Qt::EditRole).toString();
-        const int foundIndex = combo->findText(color);
+        const QString colorText = index.model()->data(index, Qt::EditRole).toString();
+        const QColor color(colorText);
 
-        if (foundIndex >= 0) {
-            combo->setCurrentIndex(foundIndex);
+        if (color.isValid()) {
+            dialog->setCurrentColor(color);
         } else {
-            combo->addItem(color);
-            combo->setCurrentIndex(combo->count() - 1);
+            dialog->setCurrentColor(Qt::black);
         }
+
+        dialog->open();
         return;
     }
 
@@ -96,12 +107,15 @@ void MyDelegate::setModelData(QWidget* editor,
                               const QModelIndex& index) const
 {
     if (isColorColumn(index)) {
-        auto* combo = qobject_cast<QComboBox*>(editor);
-        if (combo == nullptr) {
+        auto* dialog = qobject_cast<QColorDialog*>(editor);
+        if (dialog == nullptr) {
             return;
         }
 
-        model->setData(index, combo->currentText(), Qt::EditRole);
+        const QColor color = dialog->currentColor();
+        if (color.isValid()) {
+            model->setData(index, color.name(), Qt::EditRole);
+        }
         return;
     }
 
