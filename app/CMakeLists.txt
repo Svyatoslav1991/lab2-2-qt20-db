@@ -1,10 +1,12 @@
 set(APP_HEADERS
     include/mainwindow.h
+    include/dbmanager.h
 )
 
 set(APP_SOURCES
     src/main.cpp
     src/mainwindow.cpp
+    src/dbmanager.cpp
     src/mainwindow.ui
 )
 

@@ -1,7 +1,6 @@
 #pragma once
 
 #include <QMainWindow>
-#include <QSqlDatabase>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -9,6 +8,7 @@ class MainWindow;
 }
 QT_END_NAMESPACE
 
+class DBmanager;
 class QSqlTableModel;
 class QSqlRelationalTableModel;
 
@@ -29,8 +29,8 @@ private slots:
 
 private:
     Ui::MainWindow *ui = nullptr;
-    QSqlDatabase db_;
 
+    DBmanager* dbManager_ = nullptr;
     QSqlTableModel *typeModel_ = nullptr;
     QSqlRelationalTableModel *figureModel_ = nullptr;
 };
