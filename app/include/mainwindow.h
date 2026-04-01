@@ -9,6 +9,7 @@ class MainWindow;
 QT_END_NAMESPACE
 
 class DBmanager;
+class MyDelegate;
 class QSqlTableModel;
 class QSqlRelationalTableModel;
 
@@ -33,4 +34,5 @@ private:
     DBmanager* dbManager_ = nullptr;
     QSqlTableModel *typeModel_ = nullptr;
     QSqlRelationalTableModel *figureModel_ = nullptr;
+    MyDelegate* figureDelegate_ = nullptr;
 };

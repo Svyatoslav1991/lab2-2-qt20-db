@@ -1,9 +1,11 @@
 set(APP_HEADERS
     include/mainwindow.h
     include/dbmanager.h
+    include/mydelegate.h
 )
 
 set(APP_SOURCES
+    src/mydelegate.cpp
     src/main.cpp
     src/mainwindow.cpp
     src/dbmanager.cpp

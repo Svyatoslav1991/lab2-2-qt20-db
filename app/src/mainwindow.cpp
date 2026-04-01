@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "dbmanager.h"
+#include "mydelegate.h"
 
 #include <QAction>
 #include <QDebug>
@@ -16,6 +17,7 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , dbManager_(new DBmanager)
+    , figureDelegate_(new MyDelegate(this))
 {
     ui->setupUi(this);
 
@@ -121,8 +123,7 @@ void MainWindow::createModels()
     ui->type_tableView->setModel(typeModel_);
     ui->figure_tableView->setModel(figureModel_);
 
-    ui->figure_tableView->setItemDelegate(
-        new QSqlRelationalDelegate(ui->figure_tableView));
+    ui->figure_tableView->setItemDelegate(figureDelegate_);
 
     ui->type_tableView->horizontalHeader()->setStretchLastSection(true);
     ui->figure_tableView->horizontalHeader()->setStretchLastSection(true);
