@@ -1,6 +1,7 @@
 #include "mydelegate.h"
 
 #include <QApplication>
+#include <QColorDialog>
 #include <QComboBox>
 #include <QPainter>
 #include <QPen>
@@ -8,11 +9,31 @@
 #include <QStyle>
 #include <QStyleOptionComboBox>
 #include <QStyleOptionViewItem>
-#include <QColorDialog>
+
+/**
+ * @file mydelegate.cpp
+ * @brief Реализация пользовательского делегата MyDelegate.
+ */
 
 namespace
 {
+/**
+ * @brief Номер колонки `pencolor` в модели таблицы `figure`.
+ *
+ * @details
+ * Используется делегатом для определения, нужно ли применять
+ * пользовательское редактирование и пользовательскую отрисовку цвета.
+ */
 constexpr int kFigureColorColumn = 2;
+
+/**
+ * @brief Номер колонки `penstyle` в модели таблицы `figure`.
+ *
+ * @details
+ * Используется делегатом для определения, нужно ли применять
+ * пользовательское редактирование и пользовательскую отрисовку
+ * строкового имени стиля пера.
+ */
 constexpr int kFigurePenStyleColumn = 3;
 }
 
