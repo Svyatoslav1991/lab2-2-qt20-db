@@ -6,6 +6,11 @@
 #include <QVariant>
 #include <QDebug>
 
+/**
+ * @file dbmanager.cpp
+ * @brief Реализация класса DBmanager.
+ */
+
 DBmanager::~DBmanager()
 {
     if (db_.isValid()) {
@@ -141,16 +146,23 @@ bool DBmanager::fillDemoData()
         return false;
     }
 
+    /**
+     * @brief Локальная структура для описания одной демонстрационной фигуры.
+     *
+     * @details
+     * Используется только внутри метода fillDemoData() как удобная форма
+     * подготовки тестовых строк перед вставкой в таблицу `figure`.
+     */
     struct FigureRow
     {
-        int idType;
-        QString penColor;
-        int penStyle;
-        int penWidth;
-        int left;
-        int top;
-        int width;
-        int height;
+        int idType;         ///< Идентификатор типа фигуры из таблицы `type`.
+        QString penColor;   ///< Цвет пера в строковом формате `#RRGGBB`.
+        int penStyle;       ///< Стиль пера в виде целочисленного значения `Qt::PenStyle`.
+        int penWidth;       ///< Толщина пера.
+        int left;           ///< Координата X левого верхнего угла описанного прямоугольника.
+        int top;            ///< Координата Y левого верхнего угла описанного прямоугольника.
+        int width;          ///< Ширина описанного прямоугольника.
+        int height;         ///< Высота описанного прямоугольника.
     };
 
     const QVector<FigureRow> rows = {
