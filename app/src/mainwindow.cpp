@@ -13,6 +13,11 @@
 #include <QSqlTableModel>
 #include <QStatusBar>
 
+/**
+ * @file mainwindow.cpp
+ * @brief Реализация главного окна приложения для работы с реляционной БД фигур.
+ */
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -21,6 +26,16 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
+    /**
+     * @details
+     * Таблица `figure_tableView` отображает подчинённую таблицу `figure`,
+     * поэтому для неё настраиваются:
+     * - выбор строки целиком;
+     * - одиночное выделение;
+     * - чередование цветов строк;
+     * - скрытие вертикального заголовка;
+     * - начальный режим автоматического подбора ширины колонок.
+     */
     ui->figure_tableView->setSelectionBehavior(QAbstractItemView::SelectRows);
     ui->figure_tableView->setSelectionMode(QAbstractItemView::SingleSelection);
     ui->figure_tableView->setAlternatingRowColors(true);
@@ -28,6 +43,11 @@ MainWindow::MainWindow(QWidget *parent)
     ui->figure_tableView->horizontalHeader()->setStretchLastSection(false);
     ui->figure_tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
 
+    /**
+     * @details
+     * Таблица `type_tableView` отображает главную таблицу `type`,
+     * поэтому для неё применяются те же базовые настройки представления.
+     */
     ui->type_tableView->setSelectionBehavior(QAbstractItemView::SelectRows);
     ui->type_tableView->setSelectionMode(QAbstractItemView::SingleSelection);
     ui->type_tableView->setAlternatingRowColors(true);
@@ -35,6 +55,16 @@ MainWindow::MainWindow(QWidget *parent)
     ui->type_tableView->horizontalHeader()->setStretchLastSection(false);
     ui->type_tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
 
+    /**
+     * @details
+     * Связывание команд меню с обработчиками окна.
+     * Каждое действие меню соответствует отдельному слоту:
+     * - создание соединения;
+     * - закрытие соединения;
+     * - создание таблиц;
+     * - создание моделей;
+     * - заполнение демонстрационными данными.
+     */
     connect(ui->CreateConnection_action, &QAction::triggered,
             this, &MainWindow::createConnection);
 
@@ -96,12 +126,23 @@ void MainWindow::createModels()
         return;
     }
 
+    /**
+     * @details
+     * Перед созданием новых моделей старые экземпляры удаляются.
+     * Это позволяет безопасно пересоздавать модели при повторном вызове
+     * команды `Create models`.
+     */
     delete figureModel_;
     figureModel_ = nullptr;
 
     delete typeModel_;
     typeModel_ = nullptr;
 
+    /**
+     * @details
+     * Создание модели главной таблицы `type`.
+     * Эта модель используется для отображения справочника типов фигур.
+     */
     typeModel_ = new QSqlTableModel(this, dbManager_->database());
     typeModel_->setTable("type");
 
@@ -111,6 +152,17 @@ void MainWindow::createModels()
         return;
     }
 
+    /**
+     * @details
+     * Создание реляционной модели подчинённой таблицы `figure`.
+     * Здесь же задаётся отношение между:
+     * - колонкой `id_type` таблицы `figure`;
+     * - ключевым полем `id` таблицы `type`;
+     * - отображаемым полем `type_name`.
+     *
+     * Благодаря этому в представлении будет показано имя типа фигуры,
+     * а не его числовой идентификатор.
+     */
     figureModel_ = new QSqlRelationalTableModel(this, dbManager_->database());
     figureModel_->setTable("figure");
     figureModel_->setRelation(1, QSqlRelation("type", "id", "type_name"));
@@ -121,6 +173,11 @@ void MainWindow::createModels()
         return;
     }
 
+    /**
+     * @details
+     * Настройка текстов заголовков столбцов для более удобного отображения
+     * в пользовательском интерфейсе.
+     */
     typeModel_->setHeaderData(0, Qt::Horizontal, "ID");
     typeModel_->setHeaderData(1, Qt::Horizontal, "Тип фигуры");
 
@@ -134,11 +191,31 @@ void MainWindow::createModels()
     figureModel_->setHeaderData(7, Qt::Horizontal, "Width");
     figureModel_->setHeaderData(8, Qt::Horizontal, "Height");
 
+    /**
+     * @details
+     * Привязка моделей к соответствующим таблицам интерфейса:
+     * - `typeModel_` отображается в `type_tableView`;
+     * - `figureModel_` отображается в `figure_tableView`.
+     */
     ui->type_tableView->setModel(typeModel_);
     ui->figure_tableView->setModel(figureModel_);
 
+    /**
+     * @details
+     * Назначение пользовательского делегата таблице фигур.
+     * Делегат обеспечивает:
+     * - отображение цвета пера;
+     * - редактирование цвета через диалог выбора цвета;
+     * - отображение и редактирование стиля пера.
+     */
     ui->figure_tableView->setItemDelegate(figureDelegate_);
 
+    /**
+     * @details
+     * После привязки моделей включается интерактивный режим ширины столбцов,
+     * чтобы пользователь мог изменять размеры колонок вручную.
+     * Затем выполняется начальный подбор ширины по содержимому.
+     */
     ui->type_tableView->horizontalHeader()->setStretchLastSection(false);
     ui->figure_tableView->horizontalHeader()->setStretchLastSection(false);
 
@@ -159,6 +236,12 @@ void MainWindow::query()
         return;
     }
 
+    /**
+     * @details
+     * После успешного заполнения БД демонстрационными данными
+     * уже созданные модели перечитывают содержимое таблиц через `select()`,
+     * чтобы обновить отображение на форме без пересоздания моделей.
+     */
     if (typeModel_ != nullptr) {
         typeModel_->select();
         ui->type_tableView->resizeColumnsToContents();
