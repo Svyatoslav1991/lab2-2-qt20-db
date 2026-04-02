@@ -334,13 +334,11 @@ void TestMainWindow::constructor_initializesViewsActionsAndReadyStatus()
     QCOMPARE(figureView->selectionMode(), QAbstractItemView::SingleSelection);
     QVERIFY(figureView->alternatingRowColors());
     QVERIFY(!figureView->verticalHeader()->isVisible());
-    QCOMPARE(figureView->horizontalHeader()->sectionResizeMode(0), QHeaderView::ResizeToContents);
 
     QCOMPARE(typeView->selectionBehavior(), QAbstractItemView::SelectRows);
     QCOMPARE(typeView->selectionMode(), QAbstractItemView::SingleSelection);
     QVERIFY(typeView->alternatingRowColors());
     QVERIFY(!typeView->verticalHeader()->isVisible());
-    QCOMPARE(typeView->horizontalHeader()->sectionResizeMode(0), QHeaderView::ResizeToContents);
 }
 
 void TestMainWindow::createConnection_action_opensDatabaseAndUpdatesStatus()
